@@ -277,7 +277,7 @@ function openExport() {
 }
 function renderExportChoices() {
   refreshSlides(); const formatClass = $('exportFormat').value === 'post' ? ' export-post' : '';
-  $('slideChoices').innerHTML = state.slides.map((slide) => `<label class="slide-choice"><input type="checkbox" value="${slide.id}" aria-label="Выбрать: ${escapeHTML(slide.title)}" ${state.selected.has(slide.id) ? 'checked' : ''}>${ReportView.card(slide).replace('story-card ', `story-card${formatClass} `)}<span>${escapeHTML(slide.title)}</span></label>`).join('');
+  $('slideChoices').innerHTML = state.slides.map((slide) => `<label class="slide-choice"><input type="checkbox" value="${slide.id}" aria-label="Выбрать: ${escapeHTML(slide.title)}" ${state.selected.has(slide.id) ? 'checked' : ''}>${ReportView.shareCard(slide).replace('story-card ', `story-card${formatClass} `)}<span>${escapeHTML(slide.title)}</span></label>`).join('');
   $('searchPrivacy').hidden = !state.report.details.searches.length;
   $('searchChoices').innerHTML = state.report.details.searches.slice(0, 100).map((item, index) => `<label><input type="checkbox" data-search="${index}" ${state.hiddenSearches.has(item.text) ? '' : 'checked'}>${escapeHTML(item.text.slice(0, 100))}</label>`).join('');
   updateSelectionLabel();
@@ -289,7 +289,7 @@ function updateSelectionLabel() {
 }
 async function renderPng(slide, format = 'story') {
   await loadLibrary('html2canvas', 'vendor/html2canvas.min.js');
-  await document.fonts.ready; $('exportStage').innerHTML = ReportView.card(slide);
+  await document.fonts.ready; $('exportStage').innerHTML = ReportView.shareCard(slide);
   const element = $('exportStage').firstElementChild; if (format === 'post') element.classList.add('export-post');
   await new Promise((resolve) => requestAnimationFrame(resolve));
   try {
@@ -419,7 +419,7 @@ document.addEventListener('DOMContentLoaded', () => {
   };
   const currentYear = new Date().getFullYear(); for (let year = currentYear; year >= 2018; year--) $('yearSelect').add(new Option(year === currentYear ? `${year} · текущий` : year, year));
   ['startButton', 'haveFileButton', 'guideUploadButton'].forEach((id) => $(id).onclick = () => showUpload(id));
-  document.querySelectorAll('a[href="https://accountscenter.instagram.com/info_and_permissions/"]').forEach((link) => link.addEventListener('click', () => goal('request_instagram_data')));
+  document.querySelectorAll('a[href="https://accountscenter.instagram.com/info_and_permissions/dyi/"]').forEach((link) => link.addEventListener('click', () => goal('request_instagram_data')));
   $('previewDemoButton').onclick = demoReport;
   $('guideButton').onclick = showGuide; $('uploadGuideButton').onclick = showGuide; $('demoButton').onclick = demoReport;
   $('navGuide').onclick = (event) => { event.preventDefault(); showGuide(); };
@@ -474,7 +474,8 @@ document.addEventListener('DOMContentLoaded', () => {
   $('searchChoices').onchange = (event) => { const item = state.report.details.searches[Number(event.target.dataset.search)]; if (!item) return; if (event.target.checked) state.hiddenSearches.delete(item.text); else state.hiddenSearches.add(item.text); renderExportChoices(); };
   $('toggleAllSlides').onclick = () => { const all = state.slides.every((slide) => state.selected.has(slide.id)); state.selected = new Set(all ? [] : state.slides.map((slide) => slide.id)); renderExportChoices(); };
   $('downloadSelected').onclick = downloadSelected;
-  const steps = [...document.querySelectorAll('.instagram-guide-steps details')];
+  const steps = [...document.querySelectorAll('.guide-steps > details')];
+  document.querySelectorAll('[data-guide-next]').forEach(button => button.addEventListener('click', () => { const step = steps.find(item => item.dataset.step === button.dataset.guideNext); if (step) { step.open = true; step.scrollIntoView({ behavior: 'smooth', block: 'start' }); step.querySelector('summary').focus({ preventScroll: true }); } }));
   try { const saved = localStorage.getItem('instagram-guide-step'); if (saved) steps.forEach((step) => { step.open = step.dataset.step === saved; }); } catch {}
   steps.forEach((step) => step.addEventListener('toggle', () => { if (!step.open) return; steps.forEach((other) => { if (other !== step) other.open = false; }); try { localStorage.setItem('instagram-guide-step', step.dataset.step); } catch {} }));
 });

@@ -51,5 +51,17 @@ const ReportView = (() => {
       </div><div class="card-bottom"><div class="story-joke"><span class="joke-avatar" aria-hidden="true">✦</span><small>INSTAGRAM VIKTOOR ГОВОРИТ</small><p>${escape(slide.joke)}</p></div><footer><span>ТВОИ ИТОГИ INSTAGRAM</span><b>inst.viktoor.ru ↗</b></footer></div>
     </article>`;
   }
-  return { build, card, escape, number, minutes };
+  function shareCard(slide) {
+    const numeric = /^[\d\s\u00a0\u202f:.,≈]+$/.test(slide.value);
+    const length = Math.max(1, String(slide.value).length);
+    const valueSize = numeric ? Math.min(26, 82 / (length * .62)) : length > 32 ? 9 : length > 18 ? 11 : 14;
+    const name = slide.name ? `@${String(slide.name).replace(/^@/, '')}` : '';
+    return card(slide)
+      .replace('class="story-card ', 'class="story-card share-art ')
+      .replace('data-slide=', `style="--share-value-size:${valueSize}cqw" data-slide=`)
+      .replace(/<header class="card-top">[\s\S]*?<\/header>/, `<header class="card-top"><span>${escape(name)}</span><span>Итоги ${slide.year}</span></header>`)
+      .replace('<small>INSTAGRAM VIKTOOR ГОВОРИТ</small>', '<small>ЛЕНТА ГОВОРИТ</small>')
+      .replace(/<footer>[\s\S]*?<\/footer>/, '<footer class="share-brand"><span>Твой год в Instagram — попробуй</span><b>inst.viktoor.ru</b></footer>');
+  }
+  return { build, card, shareCard, escape, number, minutes };
 })();

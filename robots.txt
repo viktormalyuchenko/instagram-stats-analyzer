@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://inst.viktoor.ru/sitemap.xml

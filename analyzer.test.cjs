@@ -1,0 +1,10 @@
+const assert=require('node:assert/strict');const a=require('./analyzer.js');const stamp=Date.UTC(2026,0,1)/1000;
+const event=(href,timestamp=stamp)=>({timestamp,label_values:[{label:'URL',href}]});
+const files={'your_instagram_activity/likes/liked_posts.json':[event('https://instagram.com/reel/one/'),event('https://instagram.com/p/two/')],'connections/followers_and_following/following.json':{relationships_following:[{title:'one',string_list_data:[{value:'one',timestamp:stamp}]}]}};
+let r=a.analyze({files},2026,'UTC');assert.equal(r.details.totalLikes,2);assert.equal(r.details.reelLikes,1);assert.equal(r.details.followersPresent,false);assert.equal(r.details.following,1);
+const merged=a.merge([{files},{files}]);r=merged.provider.analyze(merged.data,2026,'UTC');assert.equal(r.details.totalLikes,2);
+assert.equal(a.fix('Fran\u00c3\u00a7ais'),'Français');assert.equal(a.fix('Ирина'),'Ирина');
+const edge={files:{'your_instagram_activity/likes/liked_posts.json':[event('https://instagram.com/reel/one/',Date.UTC(2025,11,31,22)/1000)]}};
+assert.equal(a.analyze(edge,2026,'Asia/Qyzylorda').details.totalLikes,1);assert.throws(()=>a.analyze(edge,2026,'UTC'));
+const profile=n=>({files:{'personal_information/personal_information/personal_information.json':{profile_user:[{string_map_data:{Username:{value:n}}}]}}});assert.throws(()=>a.merge([profile('a'),profile('b')]),/разных аккаунтов/);
+console.log('PASS: classification, absent followers, deduplication, encoding, timezone boundary, account guard');

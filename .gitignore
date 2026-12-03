@@ -1,0 +1,11 @@
+instagram-*.zip
+*.zip
+exports/
+private/
+preview-*.png
+
+dist/
+node_modules/
+*.json
+!package.json
+

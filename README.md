@@ -40,9 +40,9 @@ JSZip 3.10.1 (MIT) и html2canvas 1.4.1 (MIT) сохранены в vendor с и
 ## GitHub Pages
 
 Подготовлен workflow .github/workflows/pages.yml: проверки, сборка публичного dist, публикация Pages. Нужен отдельный репозиторий instagram-stats-analyzer. После первого push в main выбрать Settings → Pages → Source: GitHub Actions.
-Для inst.viktoor.ru добавить DNS CNAME inst → viktormalyuchenko.github.io, установить custom domain в Pages и включить HTTPS после проверки DNS. CNAME уже находится в публичной сборке. В этом проекте публикация и DNS ещё не выполнялись.
+Для inst.viktoor.ru добавить DNS CNAME inst → viktormalyuchenko.github.io, установить custom domain в Pages и включить HTTPS после проверки DNS. CNAME уже находится в публичной сборке. Репозиторий опубликован: https://github.com/viktormalyuchenko/instagram-stats-analyzer. Подключён домен https://inst.viktoor.ru/.
 
 ## Метрика
 
-Счётчик TikTok не скопирован. События подготовлены, но отключены до подключения отдельного счётчика Instagram: задать window.INSTAGRAM_METRICA_ID и добавить официальный код его инициализации. Без этого скрипты статистики не загружаются и цели TikTok не засоряются.
-События: view_demo, open_upload, demo_to_upload, start_analysis, analysis_success, analysis_error, play_recap, recap_final, open_share, save_image, download_slides, native_share_success, copy_service_link, view_guide, request_instagram_data, merge_archives, open_support, support_method. Действия в демо имеют префикс demo_ для отчётных событий.
+Подключён отдельный счётчик Instagram 114860301 через metrika.js, только на inst.viktoor.ru. На localhost статистика не отправляется. Личный отчёт, загрузка, сторис, экспорт и предпросмотр помечены ym-hide-content, поле файла — ym-disable-keys. В цели не передаются имена, запросы, сообщения или содержимое архива.
+События: view_demo, open_upload, demo_to_upload, start_analysis, analysis_success, analysis_error, play_recap, recap_final, open_share, save_image, download_slides, native_share_success, copy_service_link, view_guide, request_instagram_data, merge_archives, open_tiktok (source: home/report), open_support, support_method. Действия в демо имеют префикс demo_ для отчётных событий.

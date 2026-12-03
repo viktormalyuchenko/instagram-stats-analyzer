@@ -11,3 +11,9 @@ const ctx=vm.createContext({});vm.runInContext(fs.readFileSync(__dirname+'/repor
 const slides=ctx.view.build(r,{hideName:true});const html=slides.map(ctx.view.card).join('');assert(!html.includes('private'));assert(!html.includes('onerror'));assert.equal(slides.at(-1).kind,'summary');
 const exposed=ctx.view.build(r).map(ctx.view.card).join('');assert(exposed.includes('&lt;script&gt;private&lt;/script&gt;'));assert(!exposed.includes('<script>private'));
 console.log('PASS: split messages, sender attribution, incoming exclusion, latest snapshots, legacy JSON, privacy and HTML escaping');
+
+r.details.watches={total:1112,days:6.807,daily:163,reels:915};
+let views=ctx.view.build(r).find(s=>s.id==='views');assert.equal(views.label,'видеопросмотров за последние 7 дней');assert(!views.chips.join(' ').includes('915'));
+r.details.watches.days=120;views=ctx.view.build(r).find(s=>s.id==='views');assert.equal(views.label,'видеопросмотров за 120 дней');
+const week=ctx.view.build(r).find(s=>s.id==='week');assert.equal(week.bars.filter(b=>b.peak).length,1);assert(ctx.view.card(week).includes('class="is-peak"'));
+console.log('PASS: truthful viewing period and peak weekday highlight');

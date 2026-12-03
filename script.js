@@ -291,6 +291,7 @@ async function renderPng(slide, format = 'story') {
   await loadLibrary('html2canvas', 'vendor/html2canvas.min.js');
   await document.fonts.ready; $('exportStage').innerHTML = ReportView.shareCard(slide);
   const element = $('exportStage').firstElementChild; if (format === 'post') element.classList.add('export-post');
+  await document.fonts.ready;
   await new Promise((resolve) => requestAnimationFrame(resolve));
   try {
     const originals = [element, ...element.querySelectorAll('*')];

@@ -46,3 +46,5 @@ JSZip 3.10.1 (MIT) и html2canvas 1.4.1 (MIT) сохранены в vendor с и
 
 Подключён отдельный счётчик Instagram 114860301 через metrika.js, только на inst.viktoor.ru. На localhost статистика не отправляется. Личный отчёт, загрузка, сторис, экспорт и предпросмотр помечены ym-hide-content, поле файла — ym-disable-keys. В цели не передаются имена, запросы, сообщения или содержимое архива.
 События: view_demo, open_upload, demo_to_upload, start_analysis, analysis_success, analysis_error, play_recap, recap_final, open_share, save_image, download_slides, native_share_success, copy_service_link, view_guide, request_instagram_data, merge_archives, open_tiktok (source: home/report), open_support, support_method. Действия в демо имеют префикс demo_ для отчётных событий.
+
+PNG-карточки используют ReportView.shareCard отдельно от живых сторис. Предпросмотр экспорта и PNG имеют общую композицию с адресом inst.viktoor.ru. Подробная инструкция содержит пять шагов и прямую ссылку https://accountscenter.instagram.com/info_and_permissions/dyi/; текущий шаг сохраняется на устройстве.

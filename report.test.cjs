@@ -17,3 +17,5 @@ let views=ctx.view.build(r).find(s=>s.id==='views');assert.equal(views.label,'в
 r.details.watches.days=120;views=ctx.view.build(r).find(s=>s.id==='views');assert.equal(views.label,'видеопросмотров за 120 дней');
 const week=ctx.view.build(r).find(s=>s.id==='week');assert.equal(week.bars.filter(b=>b.peak).length,1);assert(ctx.view.card(week).includes('class="is-peak"'));
 console.log('PASS: truthful viewing period and peak weekday highlight');
+
+const shared=ctx.view.build(r,{hideName:true}).map(ctx.view.shareCard).join('');assert(!shared.includes('private'));assert(!shared.includes('onerror'));assert(shared.includes('inst.viktoor.ru'));assert(shared.includes('share-art'));console.log('PASS: share-card privacy and branding');

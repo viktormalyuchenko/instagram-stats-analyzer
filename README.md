@@ -48,3 +48,11 @@ JSZip 3.10.1 (MIT) и html2canvas 1.4.1 (MIT) сохранены в vendor с и
 События: view_demo, open_upload, demo_to_upload, start_analysis, analysis_success, analysis_error, play_recap, recap_final, open_share, save_image, download_slides, native_share_success, copy_service_link, view_guide, request_instagram_data, merge_archives, open_tiktok (source: home/report), open_support, support_method. Действия в демо имеют префикс demo_ для отчётных событий.
 
 PNG-карточки используют ReportView.shareCard отдельно от живых сторис. Предпросмотр экспорта и PNG имеют общую композицию с адресом inst.viktoor.ru. Подробная инструкция содержит пять шагов и прямую ссылку https://accountscenter.instagram.com/info_and_permissions/dyi/; текущий шаг сохраняется на устройстве.
+
+## Статьи и полное руководство
+
+/how-to/ — полная инструкция по экранам Центра аккаунтов и помощь при проблемах. /articles/ — каталог четырёх оригинальных материалов о годовом отчёте, архиве, истории Reels и невзаимных подписках. HTML-страницы доступны без JavaScript и имеют отдельные canonical, описания, разметку и записи в sitemap.
+
+public-files.cjs — единый явный список файлов для локального сервера и сборки Pages. node content.test.cjs проверяет внутренние ссылки, якоря, разметку и отсутствие архивов в списке публикации.
+
+Кнопки на статьях ведут на /?upload=1&from=article, на руководстве — from=guide; главная открывает загрузку и очищает параметры. Новые JS-цели Метрики: read_article (публичный slug), view_full_guide, article_start.

@@ -1,0 +1,25 @@
+// Only these public assets may be served or deployed.
+module.exports = [
+  "index.html",
+  "v3.css",
+  "instagram.css",
+  "reading.css",
+  "reading.js",
+  "analyzer.js",
+  "providers.js",
+  "report.js",
+  "script.js",
+  "support.js",
+  "metrika.js",
+  "robots.txt",
+  "sitemap.xml",
+  "CNAME",
+  "vendor/jszip.min.js",
+  "vendor/html2canvas.min.js",
+  "how-to/index.html",
+  "articles/index.html",
+  "articles/instagram-data-export/index.html",
+  "articles/instagram-follow-back/index.html",
+  "articles/instagram-wrapped-2026/index.html",
+  "articles/reels-watch-history/index.html"
+];

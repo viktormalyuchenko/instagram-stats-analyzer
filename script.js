@@ -475,6 +475,8 @@ document.addEventListener('DOMContentLoaded', () => {
   $('searchChoices').onchange = (event) => { const item = state.report.details.searches[Number(event.target.dataset.search)]; if (!item) return; if (event.target.checked) state.hiddenSearches.delete(item.text); else state.hiddenSearches.add(item.text); renderExportChoices(); };
   $('toggleAllSlides').onclick = () => { const all = state.slides.every((slide) => state.selected.has(slide.id)); state.selected = new Set(all ? [] : state.slides.map((slide) => slide.id)); renderExportChoices(); };
   $('downloadSelected').onclick = downloadSelected;
+  const entry = new URLSearchParams(location.search);
+  if (entry.get('upload') === '1') { showUpload(entry.get('from') === 'guide' ? 'full_guide' : 'article'); history.replaceState(null, '', location.pathname + location.hash); }
   const steps = [...document.querySelectorAll('.guide-steps > details')];
   document.querySelectorAll('[data-guide-next]').forEach(button => button.addEventListener('click', () => { const step = steps.find(item => item.dataset.step === button.dataset.guideNext); if (step) { step.open = true; step.scrollIntoView({ behavior: 'smooth', block: 'start' }); step.querySelector('summary').focus({ preventScroll: true }); } }));
   try { const saved = localStorage.getItem('instagram-guide-step'); if (saved) steps.forEach((step) => { step.open = step.dataset.step === saved; }); } catch {}

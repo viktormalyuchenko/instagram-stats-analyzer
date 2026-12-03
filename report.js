@@ -19,6 +19,7 @@ const ReportView = (() => {
     if(d.activityCount) {const day=d.weekdayCounts.indexOf(Math.max(...d.weekdayCounts));const hour=d.hourlyActivity.indexOf(Math.max(...d.hourlyActivity));const total=d.weekdayCounts.reduce((a,b)=>a+b,0);slides.push({id:'week',theme:'cream',title:'У твоего Instagram есть расписание',value:`${String(hour).padStart(2,'0')}:00`,label:'любимый час лайков, сохранений и сообщений',bars:[1,2,3,4,5,6,0].map(i=>({label:weekdays[i],value:Math.round(d.weekdayCounts[i]/total*100),peak:i===day})),chips:[`Активных дней: ${d.activeDays}`],joke:`${['Воскресенье','Понедельник','Вторник','Среда','Четверг','Пятница','Суббота'][day]}: у тебя планы. У ленты на тебя тоже.`});}
     if(d.latestNight) slides.push({id:'night',theme:'night',title:'Твой ночной след',value:d.latestNight.time,label:date(d.latestNight.date),chips:[`${d.nightDays} ночей после полуночи`,`${d.nightPercent}% действий с 00:00 до 05:00`],joke:`${d.latestNight.time}. «Ты спишь?» — вопрос риторический, если ты только что отправил мем.`,background:{type:'float',items:['🌙','✨','💤','⭐']}});
     if(d.bestie) slides.push({id:'bestie',theme:'peach',title:'Твой напарник по Reels',value:options.hideName?'Тот самый человек':d.bestie.name,label:`${number(d.bestie.count)} сообщений за год`,tiles:[{label:'Reels от тебя',value:number(d.bestie.videosSent)},{label:'Reels в ответ',value:number(d.bestie.videosReceived)}],chips:[`${number(d.bestie.videosSent+d.bestie.videosReceived)} Reels на двоих`],joke:'У вас не переписка, а совместная редакция мемного канала.',background:{type:'float',items:['🫶','💬','😂','💛']}});
+    if ((d.topFriends || []).length > 1) slides.push({id:'friends',theme:'peach',title:'Твоя редакция Reels',value:'Мемы сами себя не отправят.',label:`Топ-${d.topFriends.length} по обмену Reels за ${year}`,friends:d.topFriends.map((friend,index)=>({...friend,name:options.hideName?`Друг №${index+1}`:friend.name})),joke:'У каждого свой вкус. Но рассылка мемов у вас работает без выходных.',background:{type:'float',items:['🫶','💬','😂','💛']}});
     if(d.followersPresent&&d.followingPresent) slides.push({id:'follows',theme:'lime',title:'Доклад о взаимности',value:number(d.notBack.length),counter:{value:d.notBack.length},label:'аккаунтов не подписаны в ответ',tiles:[{label:'ты читаешь',value:number(d.following)},{label:'читают тебя',value:number(d.followers)}],chips:[`${d.newFollowing} подписок в этом году`,`Отписался от аккаунтов: ${d.unfollowed}`],joke:'Часть из них — бренды. Не будем ждать, что кофейня подпишется на твой отпуск.'});
     if(d.favorites||d.commentCount||d.likedComments) slides.push({id:'extras',theme:'cream',title:'Склад очень важных находок',value:number(d.favorites),counter:{value:d.favorites},label:'сохранено за год',tiles:[{label:'комментариев',value:number(d.commentCount)},{label:'лайков комментариям',value:number(d.likedComments)}],joke:'Сохранить рецепт — почти приготовить. Остался один небольшой шаг.'});
     slides.push({id:'type',theme:'violet',title:'Твой стиль в Instagram',value:type.title,label:type.description,traits:type.traits,joke:'Диагноз: умеешь находить контент. Лечение: отправить другу.'});
@@ -35,6 +36,9 @@ const ReportView = (() => {
       return `<div class="ticker-row" style="--row:${row};--ticker-speed:${55 + row * 4}s"><div>${line}</div></div>`;
     }).join('')}</div>`;
   }
+  function friendsList(friends) {
+    return `<ol class="friends-ranking">${friends.map((friend,index)=>`<li><span class="friend-rank">${index+1}</span><div class="friend-person"><strong>${escape(friend.name)}</strong><span>От тебя: ${number(friend.videosSent)} · В ответ: ${number(friend.videosReceived)}</span></div><div class="friend-total"><b>${number(friend.videosSent+friend.videosReceived)}</b><span>Reels на двоих</span></div></li>`).join('')}</ol>`;
+  }
   function card(slide) {
     const chips = (slide.chips || []).map((text) => `<span class="sticker">${escape(text)}</span>`).join('');
     const max = Math.max(1, ...(slide.bars || []).map((bar) => bar.value));
@@ -46,6 +50,7 @@ const ReportView = (() => {
         ${slide.bars ? `<div class="story-bars">${slide.bars.map((bar) => `<div class="${bar.peak ? 'is-peak' : ''}"${bar.peak ? ' aria-label="Самый активный день"' : ''}><span>${escape(bar.label)}</span><i style="--bar:${bar.value / max * 100}%"><b>${number(bar.value)}%</b></i></div>`).join('')}</div>` : ''}
         ${slide.list ? `<ol class="story-ranking">${slide.list.map((item) => `<li><span>${escape(item.text)}</span><b>×${item.count}</b></li>`).join('')}</ol>` : ''}
         ${slide.tiles ? `<div class="story-tiles">${slide.tiles.map((tile) => `<div><strong>${escape(tile.value)}</strong><span>${escape(tile.label)}</span></div>`).join('')}</div>` : ''}
+        ${slide.friends ? friendsList(slide.friends) : ''}
         ${slide.traits ? `<div class="story-traits">${slide.traits.map((trait) => `<div><p><span>${escape(trait.left)}</span><span>${escape(trait.right)}</span></p><div class="trait-track"><i style="left:${Math.max(3, Math.min(97, trait.value))}%"></i></div></div>`).join('')}</div>` : ''}
         ${chips ? `<div class="story-stickers">${chips}</div>` : ''}
       </div><div class="card-bottom"><div class="story-joke"><span class="joke-avatar" aria-hidden="true">✦</span><small>INSTAGRAM VIKTOOR ГОВОРИТ</small><p>${escape(slide.joke)}</p></div><footer><span>ТВОИ ИТОГИ INSTAGRAM</span><b>inst.viktoor.ru ↗</b></footer></div>
@@ -63,5 +68,5 @@ const ReportView = (() => {
       .replace('<small>INSTAGRAM VIKTOOR ГОВОРИТ</small>', '<small>ЛЕНТА ГОВОРИТ</small>')
       .replace(/<footer>[\s\S]*?<\/footer>/, '<footer class="share-brand"><span>Твой год в Instagram — попробуй</span><b>inst.viktoor.ru</b></footer>');
   }
-  return { build, card, shareCard, escape, number, minutes };
+  return { build, card, shareCard, friendsList, escape, number, minutes };
 })();

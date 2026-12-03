@@ -1,6 +1,10 @@
 // Only these public assets may be served or deployed.
 module.exports = [
   "index.html",
+  "favicon.svg",
+  "favicon.ico",
+  "favicon-32.png",
+  "apple-touch-icon.png",
   "v3.css",
   "instagram.css",
   "reading.css",

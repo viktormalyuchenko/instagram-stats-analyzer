@@ -102,40 +102,78 @@ function setUploadStatus(text, error = false) { $('uploadStatus').textContent = 
 function showUpload(source = 'report') { if (state.busy || state.exportBusy || $('uploadModal').open) return; goal('open_upload', { source, from_demo: state.demo }); if (state.demo) goal('demo_to_upload', { source }); setUploadStatus(''); $('uploadModal').showModal(); }
 function showGuide() { goal('view_guide'); $('uploadModal').close(); $('mainResults').hidden = true; $('mainContent').hidden = false; $('guide').scrollIntoView({ behavior: 'smooth' }); }
 function refreshSlides() { state.slides = ReportView.build(state.report, { hideName: state.hideName, hiddenSearches: state.hiddenSearches }); }
-async function readExport(file) {
-  if (file.size > 250 * 1024 * 1024) throw new Error('Архив больше 250 МБ. Запроси JSON без фото и видео в высоком качестве.');
-  if (!/\.zip$/i.test(file.name)) throw new Error('Выбери ZIP из Instagram. Формат экспорта должен быть JSON.');
+async function readExport(file, info = {}) {
+  const mb = file.size / 1048576;
+  Object.assign(info, {
+    file_type: file.name.toLowerCase().match(/\.(zip|json|html?|txt)$/)?.[1] || 'other',
+    size_mb: mb > 500 ? '500+' : mb > 250 ? '250-500' : mb > 50 ? '50-250' : mb > 10 ? '10-50' : mb > 1 ? '1-10' : '0-1',
+    zip_json:'unknown', zip_html:'unknown', stage:'input'
+  });
+  function fail(reason, message) {
+    throw Object.assign(new Error(message), { analysisReason:reason });
+  }
+  if (file.size > 250 * 1024 * 1024) fail('too_large', 'Архив больше 250 МБ. Запроси JSON без фото и видео в высоком качестве.');
+  if (!/\.zip$/i.test(file.name)) fail('format', 'Выбери ZIP из Instagram. Формат экспорта должен быть JSON.');
+  info.stage = 'library';
   await loadLibrary('JSZip', 'vendor/jszip.min.js');
+  info.stage = 'zip';
   const zip = await JSZip.loadAsync(file);
+  const entries = Object.values(zip.files).filter(entry => !entry.dir);
+  info.zip_json = entries.some(entry => /\.json$/i.test(entry.name)) ? 'yes' : 'no';
+  info.zip_html = entries.some(entry => /\.html?$/i.test(entry.name)) ? 'yes' : 'no';
+  if (info.zip_json === 'no') {
+    if (info.zip_html === 'yes') fail('html', 'В ZIP найдены страницы HTML. Запроси новый экспорт Instagram в формате JSON и загрузи ZIP целиком.');
+    fail('missing_json', 'В ZIP нет JSON. Проверь, что выбрана часть архива с данными об активности в формате JSON.');
+  }
   const allowed = /(?:^|\/)(?:your_instagram_activity\/(?:likes|saved|comments|story_interactions)\/|your_instagram_activity\/messages\/inbox\/|messages\/inbox\/|connections\/followers_and_following\/|ads_information\/ads_and_topics\/(?:videos_watched|posts_viewed)\.json$|personal_information\/personal_information\/personal_information\.json$)/;
   const files = {}; let size = 0;
-  for (const entry of Object.values(zip.files)) {
+  for (const entry of entries) {
     if (entry.dir || !/\.json$/i.test(entry.name) || !allowed.test(entry.name)) continue;
     const declared = entry._data?.uncompressedSize || 0;
-    if (declared > 150 * 1024 * 1024 || size + declared > 150 * 1024 * 1024) throw new Error('Слишком большой объём JSON. Выбери архив с нужными разделами без лишних данных.');
+    if (declared > 150 * 1024 * 1024 || size + declared > 150 * 1024 * 1024) fail('json_size', 'Слишком большой объём JSON. Выбери архив с нужными разделами без лишних данных.');
+    info.stage = 'extract';
     const text = await entry.async('string'); size += text.length;
-    if (size > 150 * 1024 * 1024) throw new Error('Слишком много JSON для обработки на устройстве. Выбери архив без лишних разделов.');
+    if (size > 150 * 1024 * 1024) fail('json_size', 'Слишком много JSON для обработки на устройстве. Выбери архив без лишних разделов.');
     const path = entry.name.replace(/^.*?(?=(?:your_instagram_activity|connections|ads_information|personal_information|messages)\/)/, '');
+    info.stage = 'parse';
     files[path] = JSON.parse(text);
   }
-  if (!Object.keys(files).length) throw new Error('В архиве нет нужных JSON Instagram. При экспорте выбери JSON и данные об активности.');
+  if (!Object.keys(files).length) fail('schema', 'В архиве нет нужных JSON Instagram. При экспорте выбери JSON и данные об активности.');
   return { files };
 }
 async function handleFiles(files) {
   if (state.busy || !files?.length) return;
+  const info = { device: /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ? 'mobile' : 'desktop', batch: files.length > 1 ? 'multiple' : 'single' };
   state.busy = true; $('zipFileInput').disabled = true; goal('start_analysis');
   try {
     const exports = [];
     for (const [index, file] of Array.from(files).entries()) {
-      setUploadStatus(`Читаем файл ${index + 1} из ${files.length}…`); exports.push(await readExport(file));
+      setUploadStatus(`Читаем файл ${index + 1} из ${files.length}…`); exports.push(await readExport(file, info));
     }
     setUploadStatus('Собираем твою историю…'); await new Promise((resolve) => requestAnimationFrame(resolve));
+    info.stage = 'merge';
     const merged = DataProviders.merge(exports);
+    info.stage = 'analyze';
     const report = merged.provider.analyze(merged.data, Number($('yearSelect').value), Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC');
+    info.stage = 'render';
     report.fileCount = exports.length; showReport(report, false); goal('analysis_success');
     if (exports.length > 1) goal('merge_archives'); $('uploadModal').close();
   } catch (error) {
-    setUploadStatus(error instanceof SyntaxError ? 'Не получилось прочитать JSON. Выбери исходный файл из выгрузки Instagram.' : error.message, true); goal('analysis_error');
+        const reason = error.analysisReason ||
+      (error.name === 'NotReadableError' || error.name === 'NotFoundError' ? 'read' :
+      info.stage === 'merge' && error.message?.includes('разных аккаунтов') ? 'accounts' :
+      info.stage === 'analyze' && error.message?.includes('не нашлось активности') ? 'no_activity' :
+      ({ library:'library', zip:'zip', extract:'zip', parse:'invalid_json', render:'render' })[info.stage] || 'other');
+    const messages = {
+      read:'Устройство не смогло прочитать файл. Сохрани ZIP на устройство и выбери его снова.',
+      zip:'Не удалось распаковать ZIP. Скачай исходный архив заново и попробуй ещё раз.',
+      invalid_json:'Не получилось прочитать JSON. Выбери исходный архив Instagram.',
+      render:'Не получилось показать отчёт. Обнови страницу и попробуй ещё раз.',
+      other:'Не удалось обработать данные. Проверь формат экспорта и попробуй другой архив.'
+    };
+    setUploadStatus(messages[reason] || error.message, true);
+    goal('analysis_error', { ...info, reason });
+    goal('analysis_error_' + reason);
   } finally { state.busy = false; $('zipFileInput').disabled = false; $('zipFileInput').value = ''; }
 }
 function chartPercent(value, total) {
